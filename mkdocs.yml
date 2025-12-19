@@ -1,0 +1,163 @@
+# ================================
+# MkDocs 配置文件
+# 文档生成配置（Material 主题）
+# ================================
+
+# 网站信息
+site_name: 环境与工具配置文件模板库
+site_description: 跨平台开发环境和工具配置模板集合
+site_author: config-template-hub 团队
+site_url: https://your-username.github.io/config-template-hub/
+
+# 仓库信息
+repo_name: config-template-hub
+repo_url: https://github.com/your-repo/config-template-hub
+edit_uri: edit/main/docs/
+
+# 版权信息
+copyright: Copyright &copy; 2025 config-template-hub
+
+# 主题配置
+theme:
+  name: material
+  language: zh  # 中文界面
+
+  # 颜色配置
+  palette:
+    # 日间模式
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换到夜间模式
+
+    # 夜间模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换到日间模式
+
+  # 字体配置
+  font:
+    text: Noto Sans SC  # 中文字体
+    code: Roboto Mono
+
+  # 图标
+  icon:
+    repo: fontawesome/brands/github
+    logo: material/file-document
+
+  # 功能开关
+  features:
+    - navigation.instant      # 即时加载
+    - navigation.tracking     # 锚点跟踪
+    - navigation.tabs         # 顶部标签
+    - navigation.tabs.sticky  # 固定标签
+    - navigation.sections     # 导航区段
+    - navigation.expand       # 展开导航
+    - navigation.indexes      # 区段索引
+    - navigation.top          # 返回顶部按钮
+    - search.suggest          # 搜索建议
+    - search.highlight        # 搜索高亮
+    - search.share            # 搜索分享
+    - toc.follow              # 目录跟随
+    - content.code.copy       # 代码复制按钮
+    - content.tabs.link       # 内容标签链接
+
+# 插件配置
+plugins:
+  - search:
+      lang:
+        - zh
+        - en
+      separator: '[\s\-\.]+'
+
+# Markdown 扩展
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.tilde
+
+# 导航结构
+nav:
+  - 首页: index.md
+
+  - 环境配置:
+    - Windows 环境: env/windows.md
+    - Linux 环境: env/linux.md
+    - macOS 环境: env/macos.md
+    - Docker 环境: env/docker.md
+
+  - 工具配置:
+    - Clash 代理: tool/clash.md
+    - fnm Node 管理: tool/fnm.md
+    - Vite 构建工具: tool/vite.md
+    - Vue 配置: tool/vue.md
+    - PowerShell 配置: tool/powershell.md
+
+  - 使用指南:
+    - 模板使用说明: guide/usage.md
+    - 网页部署指南: guide/deploy.md
+
+# 额外配置
+extra:
+  # 社交链接
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/your-repo/config-template-hub
+      name: GitHub 仓库
+
+  # 版本选择（如需多版本文档）
+  # version:
+  #   provider: mike
+
+  # 分析（可选）
+  # analytics:
+  #   provider: google
+  #   property: G-XXXXXXXXXX
+
+# CSS 自定义（可选）
+# extra_css:
+#   - stylesheets/extra.css
+
+# JavaScript 自定义（可选）
+# extra_javascript:
+#   - javascripts/extra.js

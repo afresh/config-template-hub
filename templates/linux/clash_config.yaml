@@ -1,0 +1,128 @@
+# ================================
+# Clash for Linux 配置模板
+# 适用于：Ubuntu/Debian/CentOS/Arch
+# Clash 版本：Premium 2023+
+# 位置：~/.config/clash/config.yaml
+# ================================
+
+# 混合端口（HTTP + SOCKS5）
+mixed-port: 7890
+
+# 允许局域网连接
+allow-lan: true
+
+# 绑定地址
+bind-address: "*"
+
+# 运行模式
+mode: Rule
+
+# 日志级别
+log-level: info
+
+# 外部控制器
+external-controller: 0.0.0.0:9090
+secret: ""
+
+# IPv6 支持
+ipv6: false
+
+# TUN 模式配置（需要 root 权限）
+tun:
+  enable: true
+  stack: system
+  dns-hijack:
+    - any:53
+  auto-route: true
+  auto-detect-interface: true
+
+# DNS 配置
+dns:
+  enable: true
+  listen: 0.0.0.0:53
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+
+  # 默认 DNS
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+    - 114.114.114.114
+
+  # 备用 DNS
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
+
+# ================================
+# 代理节点配置
+# ⚠️ 请替换为实际节点信息
+# ================================
+proxies:
+  - name: "SS-节点1"
+    type: ss
+    server: server1.example.com
+    port: 8388
+    cipher: aes-256-gcm
+    password: "your-password"
+    udp: true
+
+  - name: "VMess-节点2"
+    type: vmess
+    server: server2.example.com
+    port: 443
+    uuid: your-uuid-here
+    alterId: 0
+    cipher: auto
+    tls: true
+
+# ================================
+# 代理组配置
+# ================================
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies:
+      - SS-节点1
+      - VMess-节点2
+      - DIRECT
+
+  - name: "AUTO"
+    type: url-test
+    proxies:
+      - SS-节点1
+      - VMess-节点2
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+
+# ================================
+# 规则配置
+# ================================
+rules:
+  # 局域网直连
+  - DOMAIN-SUFFIX,local,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT
+  - IP-CIDR,192.168.0.0/16,DIRECT
+  - IP-CIDR,10.0.0.0/8,DIRECT
+
+  # 国外服务走代理
+  - DOMAIN-SUFFIX,google.com,PROXY
+  - DOMAIN-SUFFIX,github.com,PROXY
+  - DOMAIN-SUFFIX,docker.com,PROXY
+  - DOMAIN-SUFFIX,npmjs.com,PROXY
+
+  # 国内服务直连
+  - DOMAIN-SUFFIX,cn,DIRECT
+  - GEOIP,CN,DIRECT
+
+  # 默认规则
+  - MATCH,PROXY

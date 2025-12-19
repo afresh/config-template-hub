@@ -1,0 +1,101 @@
+# ================================
+# Clash for macOS 配置模板
+# 适用于：ClashX / ClashX Pro
+# 位置：~/.config/clash/config.yaml
+# ================================
+
+# 混合端口
+mixed-port: 7890
+
+# 允许局域网连接
+allow-lan: true
+
+# 绑定地址
+bind-address: "*"
+
+# 运行模式
+mode: Rule
+
+# 日志级别
+log-level: info
+
+# 外部控制器
+external-controller: 127.0.0.1:9090
+secret: ""
+
+# IPv6 支持
+ipv6: false
+
+# DNS 配置
+dns:
+  enable: true
+  listen: 0.0.0.0:53
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+
+  fallback:
+    - https://1.1.1.1/dns-query
+    - https://8.8.8.8/dns-query
+
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+
+# ================================
+# 代理节点配置
+# ⚠️ 请替换为实际节点信息
+# ================================
+proxies:
+  - name: "SS-节点1"
+    type: ss
+    server: server1.example.com
+    port: 8388
+    cipher: aes-256-gcm
+    password: "your-password"
+    udp: true
+
+# ================================
+# 代理组配置
+# ================================
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies:
+      - SS-节点1
+      - DIRECT
+
+# ================================
+# 规则配置
+# ================================
+rules:
+  # 局域网直连
+  - DOMAIN-SUFFIX,local,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT
+  - IP-CIDR,192.168.0.0/16,DIRECT
+
+  # Apple 服务直连
+  - DOMAIN-SUFFIX,apple.com,DIRECT
+  - DOMAIN-SUFFIX,icloud.com,DIRECT
+  - DOMAIN-SUFFIX,apple-cloudkit.com,DIRECT
+
+  # 国外服务走代理
+  - DOMAIN-SUFFIX,google.com,PROXY
+  - DOMAIN-SUFFIX,github.com,PROXY
+
+  # Homebrew 相关
+  - DOMAIN-SUFFIX,githubusercontent.com,PROXY
+  - DOMAIN-SUFFIX,github.io,PROXY
+
+  # 国内服务直连
+  - DOMAIN-SUFFIX,cn,DIRECT
+  - GEOIP,CN,DIRECT
+
+  # 默认规则
+  - MATCH,PROXY

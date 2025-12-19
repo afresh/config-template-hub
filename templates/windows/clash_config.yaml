@@ -1,0 +1,182 @@
+# ================================
+# Clash for Windows 配置模板
+# 适用于：Windows 10/11
+# Clash 版本：0.20+
+# 位置：C:\Users\用户名\.config\clash\config.yaml
+# ================================
+
+# 混合端口（HTTP + SOCKS5）
+mixed-port: 7890
+
+# 允许局域网连接
+allow-lan: true
+
+# 绑定地址
+bind-address: "*"
+
+# 运行模式：Rule（规则分流）/ Global（全局代理）/ Direct（直连）
+mode: Rule
+
+# 日志级别：info / warning / error / debug / silent
+log-level: info
+
+# 外部控制器（Clash Dashboard）
+external-controller: 127.0.0.1:9090
+
+# 控制器密钥（建议设置）
+secret: ""
+
+# IPv6 支持
+ipv6: false
+
+# TUN 模式配置（透明代理）
+tun:
+  enable: true
+  stack: gvisor  # gvisor / system
+  dns-hijack:
+    - any:53
+  auto-route: true
+  auto-detect-interface: true
+
+# DNS 配置
+dns:
+  enable: true
+  listen: 0.0.0.0:53
+  ipv6: false
+  enhanced-mode: fake-ip  # fake-ip / redir-host
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "localhost.ptlogin2.qq.com"
+
+  # 默认 DNS 服务器
+  nameserver:
+    - 223.5.5.5       # 阿里 DNS
+    - 119.29.29.29    # 腾讯 DNS
+    - 114.114.114.114 # 114 DNS
+
+  # 备用 DNS（用于解析国外域名）
+  fallback:
+    - https://1.1.1.1/dns-query       # Cloudflare DNS over HTTPS
+    - https://8.8.8.8/dns-query       # Google DNS over HTTPS
+    - https://dns.quad9.net/dns-query # Quad9 DNS over HTTPS
+
+  # Fallback 触发条件
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
+
+# ================================
+# 代理节点配置
+# ⚠️ 请替换为实际节点信息
+# ================================
+proxies:
+  # Shadowsocks 节点示例
+  - name: "SS-节点1"
+    type: ss
+    server: server1.example.com
+    port: 8388
+    cipher: aes-256-gcm
+    password: "your-password"
+    udp: true
+
+  # VMess 节点示例
+  - name: "VMess-节点2"
+    type: vmess
+    server: server2.example.com
+    port: 443
+    uuid: your-uuid-here
+    alterId: 0
+    cipher: auto
+    tls: true
+    skip-cert-verify: false
+
+  # Trojan 节点示例
+  - name: "Trojan-节点3"
+    type: trojan
+    server: server3.example.com
+    port: 443
+    password: "your-password"
+    sni: server3.example.com
+    skip-cert-verify: false
+
+# ================================
+# 代理组配置
+# ================================
+proxy-groups:
+  # 手动选择节点
+  - name: "PROXY"
+    type: select
+    proxies:
+      - SS-节点1
+      - VMess-节点2
+      - Trojan-节点3
+      - DIRECT
+
+  # 自动选择（延迟最低）
+  - name: "AUTO"
+    type: url-test
+    proxies:
+      - SS-节点1
+      - VMess-节点2
+      - Trojan-节点3
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+
+# ================================
+# 规则配置
+# ================================
+rules:
+  # 局域网直连
+  - DOMAIN-SUFFIX,local,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT
+  - IP-CIDR,172.16.0.0/12,DIRECT
+  - IP-CIDR,192.168.0.0/16,DIRECT
+  - IP-CIDR,10.0.0.0/8,DIRECT
+
+  # Windows 系统服务直连
+  - DOMAIN-SUFFIX,microsoft.com,DIRECT
+  - DOMAIN-SUFFIX,windows.com,DIRECT
+  - DOMAIN-SUFFIX,windowsupdate.com,DIRECT
+
+  # 屏蔽广告
+  - DOMAIN-SUFFIX,ad.com,REJECT
+  - DOMAIN-KEYWORD,adservice,REJECT
+
+  # 国外常用服务走代理
+  - DOMAIN-SUFFIX,google.com,PROXY
+  - DOMAIN-SUFFIX,youtube.com,PROXY
+  - DOMAIN-SUFFIX,github.com,PROXY
+  - DOMAIN-SUFFIX,githubusercontent.com,PROXY
+  - DOMAIN-SUFFIX,anthropic.com,PROXY
+  - DOMAIN-SUFFIX,openai.com,PROXY
+  - DOMAIN-SUFFIX,docker.com,PROXY
+  - DOMAIN-SUFFIX,npmjs.com,PROXY
+
+  # 国内服务直连
+  - DOMAIN-SUFFIX,cn,DIRECT
+  - DOMAIN-SUFFIX,baidu.com,DIRECT
+  - DOMAIN-SUFFIX,taobao.com,DIRECT
+  - DOMAIN-SUFFIX,qq.com,DIRECT
+  - DOMAIN-SUFFIX,alipay.com,DIRECT
+
+  # 中国 IP 直连
+  - GEOIP,CN,DIRECT
+
+  # 其他流量走代理
+  - MATCH,PROXY
+
+# ================================
+# Windows 专用配置
+# ================================
+cfw-bypass:
+  - localhost
+  - 127.*
+  - 192.168.*
+  - 10.*
+  - "*.local"
+  - "*.cn"
+
+cfw-latency-timeout: 5000
